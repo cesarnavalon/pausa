@@ -4,133 +4,163 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Un momento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg1: #0f1a17;
-    --bg2: #13241f;
-    --ink: #e8efe9;
-    --soft: #9fb3a8;
-    --accent: #7fd1ae;
-    --accent2: #f2c879;
-    --line: rgba(232, 239, 233, 0.12);
+    --bg: #eef3f1;
+    --ink: #1f2d2a;
+    --soft: #5b6e6a;
+    --mute: #8a9c97;
+    --accent: #3d7a69;
+    --accent2: #8cc7b2;
+    --card: #ffffff;
+    --line: #d7e2de;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    font-family: "Inter", "Cantarell", "Ubuntu", system-ui, sans-serif;
+    font-family: "Inter", system-ui, sans-serif;
     color: var(--ink);
-    background: radial-gradient(1200px 800px at 50% 30%, var(--bg2), var(--bg1));
+    background: radial-gradient(1100px 700px at 50% 20%, #f7faf9, var(--bg));
+    min-height: 100vh;
     display: flex; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 32px;
-    overflow: hidden;
+    padding: 40px 24px;
   }
-  .wrap { width: 100%; max-width: 560px; text-align: center; }
+  .wrap {
+    width: 100%; max-width: 600px; text-align: center;
+    animation: rise 1s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
   .kicker {
-    font-size: 13px; letter-spacing: .22em; text-transform: uppercase;
-    color: var(--soft); margin-bottom: 28px;
+    font-size: 11px; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--mute); margin-bottom: 32px;
   }
 
-  /* círculo de respiración + cuenta atrás */
-  .breath {
-    position: relative; width: 240px; height: 240px; margin: 0 auto 30px;
-  }
-  .halo {
-    position: absolute; inset: 0; border-radius: 50%;
-    background: radial-gradient(circle, rgba(127,209,174,.35), rgba(127,209,174,0) 70%);
-    animation: breathe 10s ease-in-out infinite;
+  /* cuenta atrás */
+  .timer { position: relative; width: 220px; height: 220px; margin: 0 auto 36px; }
+  .disc {
+    position: absolute; inset: 22px; border-radius: 50%;
+    background: var(--card);
+    box-shadow: 0 18px 40px -22px rgba(31,45,42,.35), 0 2px 6px rgba(31,45,42,.04);
   }
   .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
-  .ring circle { fill: none; stroke-width: 4; }
-  .ring .track { stroke: var(--line); }
+  .ring circle { fill: none; }
+  .ring .track { stroke: var(--line); stroke-width: 2; }
   .ring .prog {
-    stroke: var(--accent); stroke-linecap: round;
+    stroke: url(#g); stroke-width: 3; stroke-linecap: round;
     transition: stroke-dashoffset 1s linear;
   }
-  .center {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-  }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #lbDelaySeconds {
-    font-size: 64px; font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1;
+    font-family: "Fraunces", serif; font-weight: 300;
+    font-size: 66px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em;
   }
-  .cue { margin-top: 8px; font-size: 14px; color: var(--soft); height: 18px; }
-  @keyframes breathe {
-    0%, 100% { transform: scale(.78); opacity: .55; }
-    40%      { transform: scale(1.12); opacity: 1; }
-    50%      { transform: scale(1.12); opacity: 1; }
-  }
+  .unit { margin-top: 6px; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--mute); }
 
-  h1 { font-size: 26px; font-weight: 500; margin-bottom: 10px; }
-  .sub { color: var(--soft); font-size: 15px; line-height: 1.55; margin-bottom: 22px; }
+  h1 {
+    font-family: "Fraunces", serif; font-style: italic; font-weight: 300;
+    font-size: clamp(28px, 4.2vw, 38px); line-height: 1.15; letter-spacing: -.01em;
+    margin-bottom: 26px; min-height: 1.2em;
+    transition: opacity .6s;
+  }
 
   .intent {
-    width: 100%; padding: 14px 16px; border-radius: 12px;
-    border: 1px solid var(--line); background: rgba(255,255,255,.04);
-    color: var(--ink); font-size: 15px; outline: none;
+    width: 100%; padding: 15px 20px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); font-size: 15px; font-family: inherit; font-weight: 400;
+    outline: none; text-align: center;
+    transition: border-color .3s, box-shadow .3s;
   }
-  .intent:focus { border-color: rgba(127,209,174,.5); }
-  .intent::placeholder { color: #6f8479; }
+  .intent:focus { border-color: var(--accent2); box-shadow: 0 0 0 5px rgba(140,199,178,.18); }
+  .intent::placeholder { color: var(--mute); }
 
-  .alts { margin-top: 26px; }
-  .alts p { font-size: 13px; color: var(--soft); margin-bottom: 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .chip {
-    font-size: 13px; padding: 7px 12px; border-radius: 999px;
-    border: 1px solid var(--line); color: var(--ink); background: rgba(255,255,255,.03);
+  .alts { margin-top: 36px; }
+  .alts p {
+    font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--mute); margin-bottom: 14px;
   }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card {
+    padding: 18px 10px 15px; border-radius: 18px;
+    background: var(--card); border: 1px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+    cursor: default; user-select: none;
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+  }
+  .card:hover {
+    transform: translateY(-2px); border-color: var(--accent2);
+    box-shadow: 0 12px 26px -16px rgba(61,122,105,.45);
+  }
+  .card .ic { font-size: 24px; line-height: 1; }
+  .card .lb { font-size: 13.5px; color: var(--ink); }
 
-  .actions { margin-top: 30px; display: flex; gap: 12px; justify-content: center; min-height: 46px; }
+  .actions { margin-top: 34px; display: flex; gap: 12px; justify-content: center; min-height: 48px; }
   .btn {
-    display: inline-block; padding: 12px 22px; border-radius: 12px; font-size: 15px;
-    text-decoration: none; cursor: pointer; border: 1px solid var(--line);
-    color: var(--ink); background: transparent; font-family: inherit;
+    display: inline-flex; align-items: center; padding: 13px 28px; border-radius: 999px;
+    font-size: 14px; font-family: inherit; font-weight: 500;
+    text-decoration: none; cursor: pointer;
+    border: 1px solid var(--line); color: var(--soft); background: transparent;
+    transition: background .25s, color .25s, transform .25s;
   }
-  .btn.go { background: var(--accent); color: #0f1a17; border-color: var(--accent); font-weight: 600; }
+  .btn:hover { background: var(--card); color: var(--ink); transform: translateY(-1px); }
+  .btn.go {
+    background: var(--accent); color: #fff; border-color: transparent; font-weight: 600;
+    box-shadow: 0 10px 26px -12px rgba(61,122,105,.7);
+    animation: rise .6s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .btn.go:hover { background: #356c5d; color: #fff; }
   .btn.go.hidden { display: none; }
-  .btn:hover { filter: brightness(1.08); }
 
-  #lbCountdownText { font-size: 12px; color: #5f7369; margin-top: 18px; }
-  .cancelled { color: var(--accent2) !important; font-size: 14px !important; }
+  #lbCountdownText { font-size: 12.5px; color: var(--mute); margin-top: 20px; }
+  .cancelled { color: var(--accent) !important; font-weight: 500; }
 
   .done { display: none; }
-  .done h1 { margin-top: 10px; }
-
-  .meta { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 11px; color: #4d5f56; }
-  .meta a { color: inherit; }
+  .meta {
+    position: fixed; bottom: 16px; left: 0; right: 0; text-align: center;
+    font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: #b3c1bc;
+  }
+  @media (max-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
   <main class="wrap" id="main">
-    <div class="kicker">Pausa antes de entrar</div>
+    <div class="kicker">Un momento antes de entrar</div>
 
-    <div class="breath">
-      <div class="halo"></div>
-      <svg class="ring" viewBox="0 0 240 240">
-        <circle class="track" cx="120" cy="120" r="112"></circle>
-        <circle class="prog" id="prog" cx="120" cy="120" r="112"></circle>
+    <div class="timer">
+      <div class="disc"></div>
+      <svg class="ring" viewBox="0 0 220 220">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8cc7b2"/>
+            <stop offset="100%" stop-color="#3d7a69"/>
+          </linearGradient>
+        </defs>
+        <circle class="track" cx="110" cy="110" r="104"></circle>
+        <circle class="prog" id="prog" cx="110" cy="110" r="104"></circle>
       </svg>
       <div class="center">
         <span id="lbDelaySeconds">30</span>
-        <span class="cue" id="cue">inspira</span>
+        <span class="unit">segundos</span>
       </div>
     </div>
 
     <h1 id="question">¿Para qué entras?</h1>
-    <p class="sub">Respira con el círculo. Si al acabar sigues queriendo entrar, adelante: tienes 30 minutos.</p>
 
-    <input class="intent" id="intent" type="text" autocomplete="off"
-           placeholder="Voy a ver… (escríbelo, aunque sea una palabra)">
+    <input class="intent" id="intent" type="text" autocomplete="off" placeholder="Voy a ver…">
 
     <div class="alts">
-      <p>O quizá te apetece más…</p>
-      <div class="chips">
-        <span class="chip">🚶 andar 15 min sin cascos</span>
-        <span class="chip">💿 escuchar un disco entero</span>
-        <span class="chip">📖 leer un capítulo</span>
-        <span class="chip">🎹 5 minutos de Bitwig</span>
-        <span class="chip">🛋️ tumbarme sin nada</span>
-        <span class="chip">💬 escribir a alguien</span>
+      <p>O quizá te apetece más</p>
+      <!-- Para cambiar las opciones, edita estas tarjetas -->
+      <div class="grid">
+        <div class="card"><span class="ic">🎹</span><span class="lb">Bitwig Studio</span></div>
+        <div class="card"><span class="ic">📖</span><span class="lb">Lectura</span></div>
+        <div class="card"><span class="ic">🥊</span><span class="lb">Deporte</span></div>
+        <div class="card"><span class="ic">🚶</span><span class="lb">Pasear</span></div>
+        <div class="card"><span class="ic">🎮</span><span class="lb">Videojuegos</span></div>
+        <div class="card"><span class="ic">📐</span><span class="lb">Estudiar</span></div>
       </div>
     </div>
 
@@ -139,69 +169,56 @@
       <a class="btn go hidden" id="lbBlockedURLLink" target="_self">Entrar a YouTube</a>
     </div>
 
-    <p id="lbCountdownText">Se abrirá en <span id="mirror">30</span> s · <span id="lbBlockedURL"></span></p>
+    <p id="lbCountdownText">Cuando acabe la cuenta, decides tú. Tendrás 30 minutos.<span id="lbBlockedURL" hidden></span></p>
   </main>
 
   <main class="wrap done" id="done">
     <div class="kicker">Buena decisión</div>
     <h1>Has elegido otra cosa.</h1>
-    <p class="sub">Puedes cerrar esta pestaña.</p>
+    <p id="closeMsg" style="color:var(--soft)">Puedes cerrar esta pestaña.</p>
   </main>
 
   <div class="meta">pausa · <span id="lbBlockedSet">Block Set</span></div>
 
 <script>
-  // LeechBlock inyecta su propio script en esta página (porque la URL lleva "lb-custom")
-  // y rellena lbDelaySeconds, lbBlockedURLLink, etc. Aquí solo se añade el diseño.
+  // LeechBlock inyecta su script en esta página (la URL lleva "lb-custom")
+  // y rellena lbDelaySeconds, lbBlockedURLLink, etc. Aquí solo va el diseño.
   const secsEl = document.getElementById("lbDelaySeconds");
-  const mirror = document.getElementById("mirror");
   const prog = document.getElementById("prog");
   const go = document.getElementById("lbBlockedURLLink");
   const countdownText = document.getElementById("lbCountdownText");
-  const R = 112, C = 2 * Math.PI * R;
+  const R = 104, C = 2 * Math.PI * R;
   prog.style.strokeDasharray = C;
   prog.style.strokeDashoffset = 0;
 
   let total = null;
-  function update() {
+  new MutationObserver(() => {
     const s = parseInt(secsEl.textContent, 10);
     if (isNaN(s)) return;
     if (total === null || s > total) total = s;
-    mirror.textContent = s;
     prog.style.strokeDashoffset = total ? C * (1 - s / total) : C;
     if (s <= 0) {
       go.classList.remove("hidden");
       countdownText.textContent = "Listo. Tú decides.";
-      document.getElementById("cue").textContent = "";
     }
-  }
-  new MutationObserver(update).observe(secsEl, { childList: true, characterData: true, subtree: true });
+  }).observe(secsEl, { childList: true, characterData: true, subtree: true });
 
   // Si cambias de pestaña, LeechBlock cancela la cuenta y tacha el texto
   new MutationObserver(() => {
     if (countdownText.style.textDecoration.includes("line-through")) {
       countdownText.style.textDecoration = "none";
       countdownText.classList.add("cancelled");
-      countdownText.textContent = "Te has ido de la pestaña: recarga (F5) para empezar la pausa de nuevo.";
-      document.getElementById("cue").textContent = "";
+      countdownText.textContent = "Te has ido de la pestaña. Recarga (F5) para empezar de nuevo.";
     }
   }).observe(countdownText, { attributes: true, attributeFilter: ["style"] });
 
-  // Guía de respiración sincronizada con el halo (4 s inspira, 1 s mantén, 5 s suelta)
-  const cue = document.getElementById("cue");
-  let t0 = performance.now();
-  setInterval(() => {
-    if (cue.textContent === "" && parseInt(secsEl.textContent, 10) <= 0) return;
-    const p = ((performance.now() - t0) / 1000) % 10;
-    cue.textContent = p < 4 ? "inspira" : p < 5 ? "mantén" : "suelta";
-  }, 250);
-
-  // Preguntas que van rotando
+  // Preguntas que van rotando, con fundido
   const qs = ["¿Para qué entras?", "¿Qué necesitas de verdad ahora?", "¿Estás aburrido o cansado?", "¿Esto lo eliges tú o el feed?"];
+  const q = document.getElementById("question");
   let qi = 0;
   setInterval(() => {
-    qi = (qi + 1) % qs.length;
-    document.getElementById("question").textContent = qs[qi];
+    q.style.opacity = 0;
+    setTimeout(() => { qi = (qi + 1) % qs.length; q.textContent = qs[qi]; q.style.opacity = 1; }, 600);
   }, 7000);
 
   document.getElementById("nope").addEventListener("click", () => {
