@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un momento</title>
+<style>
+  :root {
+    --bg1: #0f1a17;
+    --bg2: #13241f;
+    --ink: #e8efe9;
+    --soft: #9fb3a8;
+    --accent: #7fd1ae;
+    --accent2: #f2c879;
+    --line: rgba(232, 239, 233, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Inter", "Cantarell", "Ubuntu", system-ui, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1200px 800px at 50% 30%, var(--bg2), var(--bg1));
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 32px;
+    overflow: hidden;
+  }
+  .wrap { width: 100%; max-width: 560px; text-align: center; }
+
+  .kicker {
+    font-size: 13px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--soft); margin-bottom: 28px;
+  }
+
+  /* círculo de respiración + cuenta atrás */
+  .breath {
+    position: relative; width: 240px; height: 240px; margin: 0 auto 30px;
+  }
+  .halo {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, rgba(127,209,174,.35), rgba(127,209,174,0) 70%);
+    animation: breathe 10s ease-in-out infinite;
+  }
+  .ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 4; }
+  .ring .track { stroke: var(--line); }
+  .ring .prog {
+    stroke: var(--accent); stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+  }
+  .center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  #lbDelaySeconds {
+    font-size: 64px; font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .cue { margin-top: 8px; font-size: 14px; color: var(--soft); height: 18px; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(.78); opacity: .55; }
+    40%      { transform: scale(1.12); opacity: 1; }
+    50%      { transform: scale(1.12); opacity: 1; }
+  }
+
+  h1 { font-size: 26px; font-weight: 500; margin-bottom: 10px; }
+  .sub { color: var(--soft); font-size: 15px; line-height: 1.55; margin-bottom: 22px; }
+
+  .intent {
+    width: 100%; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.04);
+    color: var(--ink); font-size: 15px; outline: none;
+  }
+  .intent:focus { border-color: rgba(127,209,174,.5); }
+  .intent::placeholder { color: #6f8479; }
+
+  .alts { margin-top: 26px; }
+  .alts p { font-size: 13px; color: var(--soft); margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip {
+    font-size: 13px; padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--ink); background: rgba(255,255,255,.03);
+  }
+
+  .actions { margin-top: 30px; display: flex; gap: 12px; justify-content: center; min-height: 46px; }
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 12px; font-size: 15px;
+    text-decoration: none; cursor: pointer; border: 1px solid var(--line);
+    color: var(--ink); background: transparent; font-family: inherit;
+  }
+  .btn.go { background: var(--accent); color: #0f1a17; border-color: var(--accent); font-weight: 600; }
+  .btn.go.hidden { display: none; }
+  .btn:hover { filter: brightness(1.08); }
+
+  #lbCountdownText { font-size: 12px; color: #5f7369; margin-top: 18px; }
+  .cancelled { color: var(--accent2) !important; font-size: 14px !important; }
+
+  .done { display: none; }
+  .done h1 { margin-top: 10px; }
+
+  .meta { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 11px; color: #4d5f56; }
+  .meta a { color: inherit; }
+</style>
+</head>
+<body>
+  <main class="wrap" id="main">
+    <div class="kicker">Pausa antes de entrar</div>
+
+    <div class="breath">
+      <div class="halo"></div>
+      <svg class="ring" viewBox="0 0 240 240">
+        <circle class="track" cx="120" cy="120" r="112"></circle>
+        <circle class="prog" id="prog" cx="120" cy="120" r="112"></circle>
+      </svg>
+      <div class="center">
+        <span id="lbDelaySeconds">30</span>
+        <span class="cue" id="cue">inspira</span>
+      </div>
+    </div>
+
+    <h1 id="question">¿Para qué entras?</h1>
+    <p class="sub">Respira con el círculo. Si al acabar sigues queriendo entrar, adelante: tienes 45 minutos.</p>
+
+    <input class="intent" id="intent" type="text" autocomplete="off"
+           placeholder="Voy a ver… (escríbelo, aunque sea una palabra)">
+
+    <div class="alts">
+      <p>O quizá te apetece más…</p>
+      <div class="chips">
+        <span class="chip">🚶 andar 15 min sin cascos</span>
+        <span class="chip">💿 escuchar un disco entero</span>
+        <span class="chip">📖 leer un capítulo</span>
+        <span class="chip">🎹 5 minutos de Bitwig</span>
+        <span class="chip">🛋️ tumbarme sin nada</span>
+        <span class="chip">💬 escribir a alguien</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="nope" type="button">Mejor no</button>
+      <a class="btn go hidden" id="lbBlockedURLLink" target="_self">Entrar a YouTube</a>
+    </div>
+
+    <p id="lbCountdownText">Se abrirá en <span id="mirror">30</span> s · <span id="lbBlockedURL"></span></p>
+  </main>
+
+  <main class="wrap done" id="done">
+    <div class="kicker">Buena decisión</div>
+    <h1>Has elegido otra cosa.</h1>
+    <p class="sub">Puedes cerrar esta pestaña.</p>
+  </main>
+
+  <div class="meta">pausa · <span id="lbBlockedSet">Block Set</span></div>
+
+<script>
+  // LeechBlock inyecta su propio script en esta página (porque la URL lleva "lb-custom")
+  // y rellena lbDelaySeconds, lbBlockedURLLink, etc. Aquí solo se añade el diseño.
+  const secsEl = document.getElementById("lbDelaySeconds");
+  const mirror = document.getElementById("mirror");
+  const prog = document.getElementById("prog");
+  const go = document.getElementById("lbBlockedURLLink");
+  const countdownText = document.getElementById("lbCountdownText");
+  const R = 112, C = 2 * Math.PI * R;
+  prog.style.strokeDasharray = C;
+  prog.style.strokeDashoffset = 0;
+
+  let total = null;
+  function update() {
+    const s = parseInt(secsEl.textContent, 10);
+    if (isNaN(s)) return;
+    if (total === null || s > total) total = s;
+    mirror.textContent = s;
+    prog.style.strokeDashoffset = total ? C * (1 - s / total) : C;
+    if (s <= 0) {
+      go.classList.remove("hidden");
+      countdownText.textContent = "Listo. Tú decides.";
+      document.getElementById("cue").textContent = "";
+    }
+  }
+  new MutationObserver(update).observe(secsEl, { childList: true, characterData: true, subtree: true });
+
+  // Si cambias de pestaña, LeechBlock cancela la cuenta y tacha el texto
+  new MutationObserver(() => {
+    if (countdownText.style.textDecoration.includes("line-through")) {
+      countdownText.style.textDecoration = "none";
+      countdownText.classList.add("cancelled");
+      countdownText.textContent = "Te has ido de la pestaña: recarga (F5) para empezar la pausa de nuevo.";
+      document.getElementById("cue").textContent = "";
+    }
+  }).observe(countdownText, { attributes: true, attributeFilter: ["style"] });
+
+  // Guía de respiración sincronizada con el halo (4 s inspira, 1 s mantén, 5 s suelta)
+  const cue = document.getElementById("cue");
+  let t0 = performance.now();
+  setInterval(() => {
+    if (cue.textContent === "" && parseInt(secsEl.textContent, 10) <= 0) return;
+    const p = ((performance.now() - t0) / 1000) % 10;
+    cue.textContent = p < 4 ? "inspira" : p < 5 ? "mantén" : "suelta";
+  }, 250);
+
+  // Preguntas que van rotando
+  const qs = ["¿Para qué entras?", "¿Qué necesitas de verdad ahora?", "¿Estás aburrido o cansado?", "¿Esto lo eliges tú o el feed?"];
+  let qi = 0;
+  setInterval(() => {
+    qi = (qi + 1) % qs.length;
+    document.getElementById("question").textContent = qs[qi];
+  }, 7000);
+
+  document.getElementById("nope").addEventListener("click", () => {
+    document.getElementById("main").style.display = "none";
+    document.getElementById("done").style.display = "block";
+  });
+
+  document.getElementById("intent").focus();
+</script>
+</body>
+</html>
